@@ -2,8 +2,7 @@ import { access, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Resume } from '../schemas/resume'
 
-const CONTENT_DIR = path.join(process.cwd(), 'content')
-const POSTS_DIR = path.join(CONTENT_DIR, 'posts')
+const DEFAULT_CONTENT_DIR = path.join(process.cwd(), 'content')
 
 interface PostRef {
   source: string
@@ -54,9 +53,15 @@ function isExternal(target: string): boolean {
   return /^([a-z][a-z0-9+.-]*:|#)/i.test(target)
 }
 
-async function checkPostFiles(slugs: string[], problems: string[]) {
+async function checkPostFiles(
+  slugs: string[],
+  problems: string[],
+  contentDir: string,
+) {
+  const postsDir = path.join(contentDir, 'posts')
+
   for (const slug of slugs) {
-    const postFile = path.join(POSTS_DIR, `${slug}.md`)
+    const postFile = path.join(postsDir, `${slug}.md`)
     const markdown = await readFile(postFile, 'utf-8')
 
     for (const match of markdown.matchAll(MARKDOWN_LINK)) {
@@ -70,7 +75,7 @@ async function checkPostFiles(slugs: string[], problems: string[]) {
         await access(resolved)
       } catch {
         problems.push(
-          `posts/${slug}.md: broken relative link "${target}" (resolves to ${path.relative(CONTENT_DIR, resolved)})`,
+          `posts/${slug}.md: broken relative link "${target}" (resolves to ${path.relative(contentDir, resolved)})`,
         )
       }
     }
@@ -82,10 +87,12 @@ export interface AvailablePosts {
   drafts: string[]
 }
 
-export async function validateContent(
+// The filesystem-independent checks: duplicate slugs and résumé post
+// references. Exported for direct unit testing.
+export function findReferenceProblems(
   resume: Resume,
   posts: AvailablePosts,
-): Promise<void> {
+): string[] {
   const problems: string[] = []
   const slugs = [...posts.published, ...posts.drafts]
   const publishedSet = new Set(posts.published)
@@ -117,7 +124,17 @@ export async function validateContent(
     }
   }
 
-  await checkPostFiles(slugs, problems)
+  return problems
+}
+
+export async function validateContent(
+  resume: Resume,
+  posts: AvailablePosts,
+  contentDir: string = DEFAULT_CONTENT_DIR,
+): Promise<void> {
+  const problems = findReferenceProblems(resume, posts)
+
+  await checkPostFiles([...posts.published, ...posts.drafts], problems, contentDir)
 
   if (problems.length > 0) {
     throw new Error(

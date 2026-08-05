@@ -82,6 +82,7 @@ the home page).
 ## Building and deploying
 
 ```sh
+npm test         # unit tests for schemas, formatting, and content checks
 npm run build    # type-checks, validates content, writes dist/
 npm run preview  # serve dist/ locally
 ```

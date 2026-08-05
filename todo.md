@@ -134,7 +134,7 @@ README alone.
 
 ## 7. Add confidence and deployment examples
 
-- [ ] Add unit tests for schema validation, date formatting, and content
+- [x] Add unit tests for schema validation, date formatting, and content
       reference resolution.
 - [ ] Add build tests for representative publisher fixtures.
 - [ ] Add checks for broken links and missing assets in `dist/`.

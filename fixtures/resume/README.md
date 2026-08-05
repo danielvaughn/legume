@@ -7,7 +7,8 @@ Representative content for the schema in `src/schemas/resume.ts`.
 - `invalid/*.yaml` — each file violates the schema in the way its leading
   comment describes, and must be rejected.
 
-These fixtures cover schema shape only. Post and image existence checks
-(`src/utils/validate.ts`) depend on the `content/` directory and are exercised
-against real content during builds. Unit tests consuming these fixtures arrive
-with the testing work in `todo.md` section 7.
+These fixtures cover schema shape only and are consumed by
+`src/schemas/resume.test.ts`. Post and image existence checks
+(`src/utils/validate.ts`) are unit-tested against the sibling
+`fixtures/content/` directory and exercised against real content during
+builds.
