@@ -137,7 +137,7 @@ README alone.
 - [x] Add unit tests for schema validation, date formatting, and content
       reference resolution.
 - [x] Add build tests for representative publisher fixtures.
-- [ ] Add checks for broken links and missing assets in `dist/`.
+- [x] Add checks for broken links and missing assets in `dist/`.
 - [ ] Add formatting, type-checking, testing, and static-build checks to CI.
 - [ ] Document deployment of `dist/` to at least one static host.
 - [ ] Keep hosting-specific configuration optional and outside the core build.

@@ -8,7 +8,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run src",
-    "test:build": "vitest run tests",
+    "test:build": "vitest run --no-file-parallelism tests",
     "astro": "astro"
   },
   "dependencies": {

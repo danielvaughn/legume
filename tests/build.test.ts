@@ -1,16 +1,11 @@
-import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
+import { BUILD_TIMEOUT, buildSite } from './build-helper'
 
 // Full `astro build` runs against the fixture publishers in
 // fixtures/publishers/, selected via LEGUME_CONTENT_DIR. Each build takes a
 // few seconds, so these live outside `npm test` (run with `npm run test:build`).
-
-const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const BUILD_TIMEOUT = 120_000
 
 const outDirs: string[] = []
 
@@ -19,37 +14,9 @@ afterAll(() => {
 })
 
 function build(publisher: string) {
-  const outDir = mkdtempSync(path.join(tmpdir(), `legume-${publisher}-`))
-  outDirs.push(outDir)
-
-  // Force a fresh content-layer sync so fixture publishers never see each
-  // other's (or the starter's) cached entries.
-  rmSync(path.join(ROOT, '.astro', 'data-store.json'), { force: true })
-  rmSync(path.join(ROOT, 'node_modules', '.astro', 'data-store.json'), {
-    force: true,
-  })
-
-  // Vitest exports NODE_ENV=test plus DEV/PROD/MODE, which the spawned build
-  // would absorb into import.meta.env — draft posts would then leak into
-  // "production" output. Scrub them so the build behaves like a real one.
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    NODE_ENV: 'production',
-    LEGUME_CONTENT_DIR: `fixtures/publishers/${publisher}`,
-  }
-  delete env.DEV
-  delete env.PROD
-  delete env.MODE
-  delete env.BASE_URL
-  delete env.SSR
-
-  const result = spawnSync(
-    process.execPath,
-    ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir],
-    { cwd: ROOT, encoding: 'utf-8', timeout: BUILD_TIMEOUT, env },
-  )
-
-  return { ...result, outDir, output: `${result.stdout}\n${result.stderr}` }
+  const result = buildSite(`fixtures/publishers/${publisher}`)
+  outDirs.push(result.outDir)
+  return result
 }
 
 function page(outDir: string, route: string) {
