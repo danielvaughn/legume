@@ -2,7 +2,12 @@ import { access, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Resume } from '../schemas/resume'
 
-const DEFAULT_CONTENT_DIR = path.join(process.cwd(), 'content')
+// Kept in sync with the collection loaders in src/content.config.ts, which
+// read the same override.
+const DEFAULT_CONTENT_DIR = path.resolve(
+  process.cwd(),
+  process.env.LEGUME_CONTENT_DIR || 'content',
+)
 
 interface PostRef {
   source: string

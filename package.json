@@ -7,7 +7,8 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "test": "vitest run",
+    "test": "vitest run src",
+    "test:build": "vitest run tests",
     "astro": "astro"
   },
   "dependencies": {

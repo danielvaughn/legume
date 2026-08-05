@@ -83,6 +83,7 @@ the home page).
 
 ```sh
 npm test         # unit tests for schemas, formatting, and content checks
+npm run test:build  # full builds of the fixture publishers in fixtures/
 npm run build    # type-checks, validates content, writes dist/
 npm run preview  # serve dist/ locally
 ```
