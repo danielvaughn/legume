@@ -138,7 +138,9 @@ README alone.
       reference resolution.
 - [x] Add build tests for representative publisher fixtures.
 - [x] Add checks for broken links and missing assets in `dist/`.
-- [ ] Add formatting, type-checking, testing, and static-build checks to CI.
+- [x] ~~Add formatting, type-checking, testing, and static-build checks to
+      CI.~~ Decided against CI: all checks (`npm test`, `npm run test:build`,
+      `npm run build`) run locally.
 - [ ] Document deployment of `dist/` to at least one static host.
 - [ ] Keep hosting-specific configuration optional and outside the core build.
 - [ ] Verify the site works beneath a configurable base path.
